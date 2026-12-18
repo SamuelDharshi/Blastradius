@@ -1,0 +1,95 @@
+modules:
+  jira:issuePanel:
+    - key: blast-radius-panel
+      resource: panel
+      render: native
+      resolver:
+        function: panel-resolver
+      title: Blast Radius
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:adminPage:
+    - key: blast-radius-admin
+      resource: admin
+      render: native
+      resolver:
+        function: admin-resolver
+      title: Blast Radius
+
+  action:
+    - key: assess_change_risk
+      name: Assess change risk
+      function: assess-action
+      actionVerb: GET
+      description: >
+        Returns a deterministic 0-100 risk score (GO, CAUTION or NO-GO) for
+        changing a Jira work item, based on recent incidents on its components.
+        Call it before writing or merging a change. Every point cites its
+        source.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Key of the Jira work item being changed, for example PAY-311.
+        changedLines:
+          title: Changed lines
+          type: integer
+          required: false
+          description: Approximate number of changed lines. Defaults to the stored pull
+            request size.
+        hasLinkedIssue:
+          title: Has linked issue
+          type: boolean
+          required: false
+          description: Set false if the change has no linked Jira issue. Defaults to true.
+
+  rovo:mcp:
+    - key: blast-radius-mcp
+      name: Blast Radius
+      tools:
+        - assess_change_risk
+
+  rovo:agent:
+    - key: blast-radius-agent
+      name: Blast Radius
+      description: Scores how risky a change is before it merges.
+      prompt: >
+        You assess change risk. When given a Jira work item key, call the Assess
+        change risk action. Report the score, verdict and each reason with its
+        source key exactly as returned. Never change, recompute or estimate the
+        score yourself.
+      actions:
+        - assess_change_risk
+
+  llm:
+    - key: blast-radius-llm
+      model:
+        - claude
+
+  function:
+    - key: panel-resolver
+      handler: index.panelHandler
+    - key: admin-resolver
+      handler: index.adminHandler
+    - key: assess-action
+      handler: index.assessAction
+
+resources:
+  - key: panel
+    path: src/frontend/panel.tsx
+  - key: admin
+    path: src/frontend/admin.tsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-project
+    - manage:jira-configuration
+    - storage:app
+
+app:
+  id: ari:cloud:ecosystem::app/c0bc5b4d-bfaa-41d4-83ae-0fcc374a9e4e
+  runtime:
+    name: nodejs22.x
