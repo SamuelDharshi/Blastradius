@@ -1,0 +1,9 @@
+node_modules/
+.env*
+*.log
+.vercel/
+dist/
+.claude/
+.DS_Store
+Thumbs.db
+Blast Radius PRD (Codegeist 2026).md
