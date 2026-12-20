@@ -18,9 +18,9 @@ forge install --site YOUR-SITE.atlassian.net --product jira
 
 Atlassian Administration > Apps > Sites > your site > Connected apps > Blast Radius: turn on external MCP access, then the `assess_change_risk` tool.
 
-## 2. Seed demo data
+## 2. Load sample data
 
-Jira settings > Apps > Blast Radius > **Seed demo data**. It creates the `PAY` project (or uses the key you enter) with components, incidents and work items. Jira assigns the real keys; the page lists which key plays which role. If project creation is refused, create a company-managed software project yourself and enter its key.
+Jira settings > Apps > Blast Radius > **Load sample data**. It creates the `PAY` project (or uses the key you enter) with components, incidents and work items. Jira assigns the real keys; the page lists which key plays which role. If project creation is refused, create a company-managed software project yourself and enter its key.
 
 ## 3. Five-step test
 

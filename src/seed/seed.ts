@@ -19,7 +19,7 @@ async function ensureProject(key: string, accountId: string): Promise<string> {
   try {
     await jiraJson(route`/rest/api/3/project`, 'POST', {
       key,
-      name: `Blast Radius Demo (${key})`,
+      name: `Blast Radius (${key})`,
       projectTypeKey: 'software',
       projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-kanban-classic',
       leadAccountId: accountId,

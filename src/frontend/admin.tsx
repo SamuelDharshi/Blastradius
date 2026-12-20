@@ -53,7 +53,7 @@ const Admin = () => {
         setLog(`${step + 1}/${r.total}: ${r.message}`);
       }
       await refresh();
-      setLog('Demo data ready.');
+      setLog('Sample data ready.');
     });
 
   const reset = () =>
@@ -65,7 +65,7 @@ const Admin = () => {
         if (r.finished) break;
       }
       await refresh();
-      setLog(`Deleted ${total} demo work items.`);
+      setLog(`Deleted ${total} sample work items.`);
     });
 
   if (!state) return <Text>{error || 'Loading…'}</Text>;
@@ -78,12 +78,12 @@ const Admin = () => {
         </SectionMessage>
       ) : null}
 
-      <Heading size="medium">Demo data</Heading>
+      <Heading size="medium">Sample data</Heading>
       <Label labelFor="project">Project key</Label>
       <Textfield id="project" value={projectKey} onChange={(e: any) => setProjectKey(e.target.value)} />
       <Inline space="space.100">
-        <Button appearance="primary" isDisabled={busy} onClick={seed}>Seed demo data</Button>
-        <Button isDisabled={busy} onClick={reset}>Reset demo data</Button>
+        <Button appearance="primary" isDisabled={busy} onClick={seed}>Load sample data</Button>
+        <Button isDisabled={busy} onClick={reset}>Remove sample data</Button>
       </Inline>
       {log ? <Text>{log}</Text> : null}
       {Object.entries(state.seed).map(([role, key]) => (
