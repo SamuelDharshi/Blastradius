@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blast Radius: know what breaks before you merge</title>
+<meta name="description" content="A cited risk score for every change, from your Jira incident history.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="public/logo.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="public/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="index.html"><img src="public/logo.svg" width="30" height="30" alt="Blast Radius"><span>Blast Radius</span></a>
+  <ul>
+    <li><a href="index.html" aria-current="page">Home</a></li>
+    <li><a href="scoring.html">Scoring</a></li>
+    <li><a href="agents.html">Agents</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <header class="hero">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="copy wrap">
+      <h1>Know what breaks <em>before</em> you&nbsp;merge.</h1>
+      <p>A risk score for every change, built from your Jira incidents. Every point shows its source.</p>
+      <div class="actions">
+        <a class="btn" href="#story">See a Change Scored</a>
+        <a class="btn ghost" href="scoring.html">Try the Scoring</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap story" id="story">
+    <div class="steps">
+      <div data-step="0"><h2>Someone edits payment retries.</h2><p>240 lines. It looks routine.</p></div>
+      <div data-step="1"><h2>One problem is still open.</h2><p>An unresolved incident on the same service counts the most.</p></div>
+      <div data-step="3"><h2>It broke twice this month.</h2><p>Two serious incidents, 12 and 21 days ago.</p></div>
+      <div data-step="5"><h2>So the answer is no, not yet.</h2><p>It is a critical service too. Split the change or add tests.</p></div>
+    </div>
+    <div class="readout">
+      <div class="panel" id="panel">
+        <div class="mute num">PAY-311 · demo data</div>
+        <div class="big"><b class="num" data-score>0</b><span class="tag GO" data-verdict>GO</span></div>
+        <ul class="reasons" data-reasons></ul>
+      </div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Same rules, three changes.</h2>
+      <div class="tabs" role="tablist" aria-label="Demo changes">
+        <button role="tab" aria-selected="true" data-case="PAY-311">PAY-311</button>
+        <button role="tab" aria-selected="false" data-case="AUTH-45">AUTH-45</button>
+        <button role="tab" aria-selected="false" data-case="WEB-90">WEB-90</button>
+      </div>
+      <div class="panel" id="cases" aria-live="polite">
+        <div class="big"><b class="num" data-score>76</b><span class="tag NO-GO" data-verdict>NO-GO</span></div>
+        <ul class="reasons" data-reasons></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Where you meet it.</h2>
+      <div class="cards">
+        <article class="card"><img src="public/logos/jira.svg" width="30" height="30" alt="Jira"><h3>On the Jira work item</h3><p>Score, verdict and links to the incidents behind them.</p></article>
+        <article class="card"><img src="public/logos/claude.svg" width="30" height="30" alt="Claude"><h3>Inside your agent</h3><p>Claude Code asks over MCP before it writes.</p></article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h3>Fixed rules</h3><p>The same input gives the same score. AI can't move it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Built on Atlassian Forge for Codegeist 2026. Jira and Claude are trademarks of their owners.</div>
+  <div class="giant" aria-hidden="true">Blast Radius</div>
+</footer>
+
+<script src="public/vendor/three.min.js"></script>
+<script src="public/rules.js"></script>
+<script src="public/ui.js"></script>
+<script src="public/scene.js"></script>
+<script>
+  const pay = BR.score(BR.CASES['PAY-311']);
+  const panel = document.getElementById('panel');
+  renderScore(panel, pay, 0);
+  const steps = [...document.querySelectorAll('[data-step]')];
+  const watch = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      steps.forEach((s) => s.classList.toggle('on', s === e.target));
+      renderScore(panel, pay, Number(e.target.dataset.step));
+    }
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach((s) => watch.observe(s));
+
+  const cases = document.getElementById('cases');
+  const tabs = [...document.querySelectorAll('[data-case]')];
+  const show = (name) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.case === name)));
+    renderScore(cases, BR.score(BR.CASES[name]));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.case)));
+  show('PAY-311');
+</script>
+</body>
+</html>
