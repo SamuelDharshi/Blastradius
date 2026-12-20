@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoring | Blast Radius</title>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="public/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="public/style.css">
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="index.html"><img src="public/logo.svg" width="30" height="30" alt="Blast Radius"><span>Blast Radius</span></a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="scoring.html" aria-current="page">Scoring</a></li>
+    <li><a href="agents.html">Agents</a></li>
+  </ul>
+</nav>
+<main class="wrap page">
+  <h1>Build a risky change.</h1>
+  <p class="mute">Move the controls and watch the score. These are the app's rules.</p>
+  <div class="calc">
+    <form id="form">
+      <label class="field">Sev-1 incidents, 0 to 30 days old<input type="number" name="sev1" min="0" max="9" value="1"></label>
+      <label class="field">Sev-2 incidents, 0 to 30 days old<input type="number" name="sev2" min="0" max="9" value="0"></label>
+      <label class="field">Sev-3 incidents, 0 to 30 days old<input type="number" name="sev3" min="0" max="9" value="0"></label>
+      <label class="field">Incidents still open<input type="number" name="open" min="0" max="9" value="0"></label>
+      <label class="field">Touches a critical (tier-1) service<input type="checkbox" name="tier1" checked></label>
+      <label class="field"><span>Changed lines: <span class="num" id="lines">240</span></span><input type="range" name="lines" min="0" max="800" step="10" value="240"></label>
+      <label class="field">Has a linked Jira issue<input type="checkbox" name="linked" checked></label>
+    </form>
+    <div class="panel" id="out" aria-live="polite">
+      <div class="big"><b class="num" data-score>0</b><span class="tag GO" data-verdict>GO</span></div>
+      <ul class="reasons" data-reasons></ul>
+    </div>
+  </div>
+  <div class="stack">
+    <h3>The fine print</h3>
+    <p class="mute">Severity points fade to 60% after 30 days and 30% after 60. They are capped at 54, the total at 100. 0 to 29 is GO, 30 to 59 is CAUTION, 60 or more is NO-GO.</p>
+  </div>
+</main>
+<script src="public/rules.js"></script>
+<script src="public/ui.js"></script>
+<script>
+  const form = document.getElementById('form');
+  function update() {
+    const f = form.elements;
+    const count = (n) => Math.min(9, Math.max(0, Math.floor(Number(f[n].value) || 0)));
+    const incidents = [];
+    for (const sev of [1, 2, 3]) for (let i = 0; i < count('sev' + sev); i++) incidents.push({ sev, age: 10 });
+    for (let i = 0; i < count('open'); i++) incidents.push({ sev: 2, age: 3, open: true });
+    document.getElementById('lines').textContent = f.lines.value;
+    renderScore(document.getElementById('out'), BR.score({ incidents, tier1: f.tier1.checked, lines: Number(f.lines.value), linked: f.linked.checked }));
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>
+</body>
+</html>

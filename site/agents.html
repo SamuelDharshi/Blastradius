@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents | Blast Radius</title>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="public/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="public/style.css">
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="index.html"><img src="public/logo.svg" width="30" height="30" alt="Blast Radius"><span>Blast Radius</span></a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="scoring.html">Scoring</a></li>
+    <li><a href="agents.html" aria-current="page">Agents</a></li>
+  </ul>
+</nav>
+<main class="wrap page">
+  <h1>Your agent can ask first.</h1>
+  <p class="mute">One MCP tool: <span class="num">assess_change_risk</span>.</p>
+  <div class="stack">
+    <h3>1. Allow it</h3>
+    <p class="mute">A site admin turns on the app's tools under Connected apps in Atlassian Administration.</p>
+    <h3>2. Connect</h3>
+    <pre>claude mcp add --transport http blast-radius https://mcp.atlassian.com/forge/c0bc5b4d-bfaa-41d4-83ae-0fcc374a9e4e
+claude mcp login blast-radius</pre>
+    <h3>3. Ask</h3>
+    <pre>&gt; Use assess_change_risk on PAY-7
+
+{
+  "issueKey": "PAY-7",
+  "score": 76,
+  "verdict": "NO-GO",
+  "agentAdvice": "NO-GO: 3 recent incidents on payments-svc; split the change or add tests before merging."
+}</pre>
+  </div>
+</main>
+<script src="public/ui.js"></script>
+</body>
+</html>
