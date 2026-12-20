@@ -34,4 +34,4 @@
 
 ## Website (2026-12-20)
 - `site/`: landing page with 3D field, scoring playground, agent guide. Published at https://blastradius.luffyy.tech.
-- Production environment deployed; installation link not yet created.
+- Production environment deployed; installation link created and added to INSTALL.md.
