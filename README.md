@@ -6,7 +6,8 @@
 
 <p align="center"><b>Know what a change could break before you merge it.</b><br>
 A cited, repeatable 0-100 risk score built from Jira incident history, for people and AI coding agents.<br>
-Built on Atlassian Forge for Codegeist 2026.</p>
+Built on Atlassian Forge for Codegeist 2026.<br>
+<a href="https://blastradius.luffyy.tech"><b>blastradius.luffyy.tech</b></a></p>
 
 <p align="center">
   <img src="docs/images/landing.png" width="860" alt="Blast Radius landing page: a 3D field of service blocks with incidents in hot pink">
@@ -175,9 +176,9 @@ forge deploy
 forge install --site YOUR-SITE.atlassian.net --product jira
 ```
 
-### 2. Load demo data
+### 2. Load sample data
 
-Jira settings > Apps > **Blast Radius** > **Seed demo data**.
+Jira settings > Apps > **Blast Radius** > **Load sample data**.
 
 ```
  press Seed
@@ -280,7 +281,7 @@ The app declares no external egress. Data stays in Jira and Forge storage.
 | MCP tool from Claude Code, same scores | Verified |
 | LLM summary, score unchanged | Verified |
 | Rovo action and agent | Not verified |
-| Reset demo data | Not verified |
+| Remove sample data | Not verified |
 | Fresh install on a second site | Not tested |
 
 Not built: Bitbucket pull request card and merge check, suspect-change listing, Teamwork Graph reads.

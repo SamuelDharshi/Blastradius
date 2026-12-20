@@ -33,5 +33,5 @@
 - Project creation template key and Incident type scheme update need a Jira admin.
 
 ## Website (2026-12-20)
-- `site/`: landing page with 3D field, scoring playground, agent guide. Not published yet.
+- `site/`: landing page with 3D field, scoring playground, agent guide. Published at https://blastradius.luffyy.tech.
 - Production environment deployed; installation link not yet created.
