@@ -43,7 +43,8 @@ export async function assess(rawKey: string, opts: AssessOptions = {}): Promise<
 
   // One-off overrides must not replace what the panel shows.
   if (opts.changedLines === undefined && opts.hasLinkedIssue === undefined) {
-    await kvs.set(riskKey(item.key), result);
+    // Expires so nothing read from Jira is kept for long.
+    await kvs.set(riskKey(item.key), result, { ttl: { value: 1, unit: 'HOURS' } });
   }
   return result;
 }
