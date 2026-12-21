@@ -104,8 +104,17 @@ We cannot change how Rovo Chat routes. Within our app:
 
 - Every point carries the source work item.
 - The score is computed by code; the LLM summary cannot change it.
-- A dedicated agent instructs the model never to recompute or estimate the score (not yet verified in Rovo).
+- A dedicated agent instructs the model never to recompute or estimate the score. Once it was reached, it called our action and quoted our advice line (verified on 21 December 2026, see below).
 - The MCP tool was verified from Claude Code and returned the same scores as the panel.
+
+## A second finding: an action with a required input was never called
+
+On 21 December 2026 we opened Rovo from our own panel with our agent preselected. For several attempts the Forge function logs showed no invocation at all. The action declared its one input as `required: true`. Developer community threads report the same silence for required inputs and for verbs other than GET (the tracker item FRGE-1601). We added a second action for the agent that has an optional input and the same function, kept the original for the MCP tool, and the next attempt called the function and returned the cited score.
+
+| What we saw | Why it hurts | Suggestion |
+| --- | --- | --- |
+| The agent answered and no function ran, with no error shown to the developer or the user | We could not tell a routing problem from a manifest problem for hours | Show in the logs or the console that an agent skipped or could not call a listed action, and why |
+| A required input silently prevents the call | The same action works as an MCP tool | Let the agent ask the user for a missing required input, or fail loudly |
 
 ## Smaller friction we hit
 

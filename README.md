@@ -301,6 +301,12 @@ The tool returns the panel's data plus one line of advice:
 }
 ```
 
+### Ask the Rovo agent
+
+Open a work item, click the **Apps** icon under the title and choose **Blast Radius**. Then press **Ask the Blast Radius agent** at the bottom of the panel. Rovo opens with the Blast Radius agent selected and a ready prompt. The agent calls the action and reports the score, the verdict and each reason with its source key.
+
+Opening Rovo through **Ask Rovo** without choosing this agent gives Rovo's own answer, which is not our score.
+
 ### 5. Optional AI summary
 
 Turn on **LLM summary** on the admin page. It is off by default and never changes the score.
@@ -357,7 +363,7 @@ The app declares no external egress. Data stays in Jira and Forge storage.
 | Jira panel, seeded scores 76 / 35 / 2 | Verified |
 | MCP tool from Claude Code, same scores | Verified |
 | LLM summary, score unchanged | Verified |
-| Rovo action and agent | Not verified |
+| Rovo agent: opened from the panel button, called the action and returned the cited 76 for PAY-16 | Verified |
 | Remove sample data, then load again (needs the Delete issues permission in the project) | Verified |
 | Fresh install on a second site | Not tested |
 
