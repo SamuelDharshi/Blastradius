@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-label="How an AI coding agent calls Blast Radius over MCP">
+  <rect width="1000" height="440" rx="18" fill="#0a0a0a"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c6ff00"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff2e88"/></marker>
+  </defs>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#f2f2f2">
+    <text x="40" y="48" font-size="22" font-weight="700">An AI agent asks before it edits</text>
+    <text x="40" y="74" font-size="13" fill="#9a9a9a">Model Context Protocol, hosted by Atlassian, backed by one Forge action</text>
+
+    <rect x="40" y="110" width="200" height="96" rx="12" fill="#151515" stroke="#2c2c2c"/>
+    <text x="140" y="146" font-size="16" font-weight="700" text-anchor="middle">AI coding agent</text>
+    <text x="140" y="168" font-size="12" fill="#9a9a9a" text-anchor="middle">Claude Code, Cursor</text>
+    <text x="140" y="188" font-size="12" fill="#9a9a9a" text-anchor="middle">(any MCP client)</text>
+
+    <rect x="300" y="110" width="220" height="96" rx="12" fill="#151515" stroke="#ff2e88"/>
+    <text x="410" y="140" font-size="16" font-weight="700" text-anchor="middle">Atlassian MCP endpoint</text>
+    <text x="410" y="162" font-size="11" fill="#9a9a9a" text-anchor="middle">mcp.atlassian.com/forge/APP-ID</text>
+    <text x="410" y="184" font-size="12" fill="#ff2e88" text-anchor="middle">rovo:mcp module</text>
+
+    <rect x="580" y="110" width="170" height="96" rx="12" fill="#151515" stroke="#2c2c2c"/>
+    <text x="665" y="146" font-size="16" font-weight="700" text-anchor="middle">Forge action</text>
+    <text x="665" y="168" font-size="12" fill="#c6ff00" text-anchor="middle">assess_change_risk</text>
+    <text x="665" y="188" font-size="12" fill="#9a9a9a" text-anchor="middle">issueKey in</text>
+
+    <rect x="810" y="110" width="150" height="96" rx="12" fill="#151515" stroke="#2c2c2c"/>
+    <text x="885" y="146" font-size="16" font-weight="700" text-anchor="middle">assess()</text>
+    <text x="885" y="168" font-size="12" fill="#9a9a9a" text-anchor="middle">fixed rules</text>
+    <text x="885" y="188" font-size="12" fill="#9a9a9a" text-anchor="middle">same as the panel</text>
+
+    <line x1="240" y1="148" x2="296" y2="148" stroke="#c6ff00" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="520" y1="148" x2="576" y2="148" stroke="#c6ff00" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="750" y1="148" x2="806" y2="148" stroke="#c6ff00" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="580" y="250" width="380" height="64" rx="12" fill="#151515" stroke="#2c2c2c"/>
+    <text x="770" y="278" font-size="14" font-weight="700" text-anchor="middle">Jira REST (incidents, components)</text>
+    <text x="770" y="298" font-size="12" fill="#9a9a9a" text-anchor="middle">Forge storage (cached result), no external egress</text>
+    <line x1="885" y1="206" x2="885" y2="246" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <rect x="300" y="250" width="240" height="64" rx="12" fill="#151515" stroke="#c6ff00" stroke-dasharray="6 5"/>
+    <text x="420" y="278" font-size="14" font-weight="700" text-anchor="middle">Site admin switches it on</text>
+    <text x="420" y="298" font-size="12" fill="#9a9a9a" text-anchor="middle">Connected apps, per tool</text>
+    <line x1="420" y1="246" x2="420" y2="210" stroke="#c6ff00" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+
+    <rect x="40" y="350" width="920" height="64" rx="12" fill="#151515" stroke="#ff2e88"/>
+    <text x="60" y="378" font-size="13" font-weight="700" fill="#ff2e88">Answer travels back</text>
+    <text x="60" y="400" font-size="13" font-family="Consolas, Menlo, monospace" fill="#f2f2f2">{ score: 76, verdict: "NO-GO", reasons: [ { points: 25, label: "Open Sev-2 incident", sourceKey: "PAY-12" }, ... ], agentAdvice: "split the change or add tests" }</text>
+    <line x1="140" y1="346" x2="140" y2="210" stroke="#ff2e88" stroke-width="2" marker-end="url(#p)" stroke-dasharray="1 0"/>
+  </g>
+</svg>
