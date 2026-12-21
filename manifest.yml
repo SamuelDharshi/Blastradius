@@ -59,6 +59,10 @@ modules:
         change risk action. Report the score, verdict and each reason with its
         source key exactly as returned. Never change, recompute or estimate the
         score yourself.
+      conversationStarters:
+        - How risky is PAY-16?
+        - Assess change risk for PAY-17
+        - Is PAY-18 safe to merge?
       actions:
         - assess_change_risk
 

@@ -35,3 +35,12 @@
 ## Website (2026-12-20)
 - `site/`: landing page with 3D field, scoring playground, agent guide. Published at https://blastradius.luffyy.tech.
 - Production environment deployed; installation link created and added to INSTALL.md.
+
+## 2026-12-21
+
+- Added the MIT license.
+- Each `assess_change_risk` call now writes one line to the Forge log, so a Rovo call can be told apart from silence.
+- Remove sample data hit a 403 until the Delete issues permission was granted in project PAY. The error message now says how to fix it. After the grant: removed, loaded again, and the new payments, auth and checkout changes (PAY-16, PAY-17, PAY-18) scored 76, 35 and 2. Verified.
+- Rovo agent: a test prompt was sent, but no call reached the action in the logs. Still not verified. Conversation starters were added to the agent to make it easier to pick.
+- A fresh install on a second site has not been tested.
+
