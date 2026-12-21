@@ -9,6 +9,7 @@ export async function assessAction(payload: {
   changedLines?: number | string;
   hasLinkedIssue?: boolean | string;
 }) {
+  console.log('assess_change_risk called', JSON.stringify({ issueKey: payload.issueKey ?? null }));
   try {
     const changedLines = isBlank(payload.changedLines) ? undefined : Number(payload.changedLines);
     if (changedLines !== undefined && (!Number.isInteger(changedLines) || changedLines < 0)) {
