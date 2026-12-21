@@ -243,7 +243,7 @@ Jira settings > Apps > **Blast Radius** > **Load sample data**.
                        76 NO-GO     35 CAUTION        2 GO
 ```
 
-Jira assigns its own keys. The admin page lists which key plays which role. On the reference site they are:
+Jira assigns its own keys. The admin page lists which key plays which role. On the reference site they were these after the first load (the examples and screenshots in this README use them):
 
 | Key | Role |
 | --- | --- |
@@ -253,6 +253,8 @@ Jira assigns its own keys. The admin page lists which key plays which role. On t
 | PAY-7 | The risky payments change (76 NO-GO) |
 | PAY-8 | The auth change (35 CAUTION) |
 | PAY-9 | The checkout copy change (2 GO) |
+
+After removing and loading again, the same roles moved to PAY-10 to PAY-18, with the payments change at PAY-16, the auth change at PAY-17 and the checkout change at PAY-18, and the scores were again 76, 35 and 2.
 
 Incident ages move with the calendar, so the "days old" in reasons grow each day while the rules stay the same.
 
@@ -309,6 +311,7 @@ Turn on **LLM summary** on the admin page. It is off by default and never change
 | --- | --- |
 | No Blast Radius panel on a work item | Click the Apps button under the title and choose **Blast Radius** |
 | Score looks old | Press **Recompute**. A result is reused for 5 minutes |
+| Remove sample data says 403 | Your account needs the Delete issues permission in the sample project. Grant it under Project settings > Permissions, then try again |
 | Score ignores incidents you expected | The work item needs a component, and the incidents need the same component and a priority. Without a component only size and linked-issue factors apply, and the result says so |
 | The agent cannot see the tool | A site admin must switch the app's tools on under **Connected apps**, then log in again from your client |
 | No AI summary appears | Turn on **LLM summary** on the admin page, then press **Recompute** |
@@ -355,7 +358,7 @@ The app declares no external egress. Data stays in Jira and Forge storage.
 | MCP tool from Claude Code, same scores | Verified |
 | LLM summary, score unchanged | Verified |
 | Rovo action and agent | Not verified |
-| Remove sample data | Not verified |
+| Remove sample data, then load again (needs the Delete issues permission in the project) | Verified |
 | Fresh install on a second site | Not tested |
 
 Not built: Bitbucket pull request card and merge check, suspect-change listing, Teamwork Graph reads.
