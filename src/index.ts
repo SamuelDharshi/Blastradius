@@ -1,2 +1,2 @@
 export { panelHandler, adminHandler } from './resolvers';
-export { assessAction } from './actions/rovo';
+export { assessAction, suspectsAction } from './actions/rovo';

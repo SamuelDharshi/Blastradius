@@ -52,7 +52,7 @@ export async function loadWorkItem(issueKey: string): Promise<WorkItem> {
   };
 }
 
-function incidentDate(labels: string[], created: string): string {
+export function incidentDate(labels: string[], created: string): string {
   for (const label of labels) {
     const m = /^occurred-(\d{4}-\d{2}-\d{2})$/.exec(label);
     if (m && !Number.isNaN(Date.parse(m[1]))) return m[1];
@@ -102,4 +102,56 @@ export async function loadIncidents(
     }
   }
   return { incidents: [...byKey.values()], warnings };
+}
+
+export interface SuspectChange {
+  key: string;
+  summary: string;
+  status: string;
+  created: string;
+  components: string[];
+}
+
+export interface SuspectResult {
+  incidentKey: string;
+  incidentDate: string;
+  components: string[];
+  suspects: SuspectChange[];
+  note: string;
+}
+
+/** Recent non-incident work items on the same components as an incident, newest first. */
+export async function loadSuspectChanges(incidentKey: string, days = 30, limit = 10): Promise<SuspectResult> {
+  const issue = await jiraJson(
+    route`/rest/api/3/issue/${incidentKey}?fields=components,created,labels,issuetype`,
+  );
+  const components: string[] = (issue.fields?.components ?? []).map((c: { name: string }) => c.name);
+  const date = incidentDate(issue.fields?.labels ?? [], issue.fields?.created ?? '');
+  if (components.length === 0) {
+    return { incidentKey, incidentDate: date, components, suspects: [], note: 'This work item has no components, so no related changes can be listed.' };
+  }
+  const batch = components.slice(0, MAX_COMPONENTS).map(jqlString).join(', ');
+  const jql = `issuetype != Incident AND component in (${batch}) AND key != ${incidentKey} AND updated >= -${days}d ORDER BY updated DESC`;
+  const res = await jira(route`/rest/api/3/search/jql`, 'POST', {
+    jql,
+    maxResults: limit,
+    fields: ['summary', 'status', 'created', 'components'],
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Suspect search failed (${res.status}): ${text.slice(0, 300)}`);
+  const data = JSON.parse(text);
+  const suspects: SuspectChange[] = (data.issues ?? []).map((it: any) => ({
+    key: it.key,
+    summary: it.fields.summary ?? '',
+    status: it.fields.status?.name ?? '',
+    created: it.fields.created ?? '',
+    components: (it.fields.components ?? []).map((c: { name: string }) => c.name),
+  }));
+  return {
+    incidentKey,
+    incidentDate: date,
+    components,
+    suspects,
+    note: `Work items other than incidents on ${components.join(', ')} updated in the last ${days} days, newest first. This is a list of candidates, not a finding of cause.`,
+  };
 }

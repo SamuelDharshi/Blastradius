@@ -13,3 +13,12 @@ Keys on samueldharshi.atlassian.net after the 2026-12-21 reload: payments change
 | 4:05-4:40 | Architecture slide | "Apps for Software Teams, with the Best Atlassian MCP bonus. Deterministic, cited, and no external egress." |
 
 The PR card segment is left out because it is not built.
+
+## Rovo scene (added 2026-12-21, about 16 s, after the Claude Code scene)
+
+Open the Blast Radius panel from the Apps icon under the title, press **Ask the Blast Radius agent**, hold the answer (76, reasons, advice line). Do not open plain Ask Rovo: that gives Rovo's own answer.
+
+Say: "The same tool is also a Rovo agent. From the panel I click Ask the Blast Radius agent. Rovo opens with our agent selected, calls the action, and returns the same seventy six, with every reason and its source."
+
+Keys after the 2026-12-21 reload: payments change PAY-16, auth change PAY-17, checkout change PAY-18; incidents PAY-10, PAY-11 (Sev-1) and PAY-12 (open Sev-2).
+

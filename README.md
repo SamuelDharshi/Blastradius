@@ -307,6 +307,10 @@ Open a work item, click the **Apps** icon under the title and choose **Blast Rad
 
 Opening Rovo through **Ask Rovo** without choosing this agent gives Rovo's own answer, which is not our score.
 
+### Ask which changes are suspect for an incident
+
+In the same Rovo chat, ask: `Which changes are suspect for incident PAY-12?` The agent lists recent work items, other than incidents, on the same components, newest first. It is a list of candidates, not a finding of cause.
+
 ### 5. Optional AI summary
 
 Turn on **LLM summary** on the admin page. It is off by default and never changes the score.
@@ -365,9 +369,10 @@ The app declares no external egress. Data stays in Jira and Forge storage.
 | LLM summary, score unchanged | Verified |
 | Rovo agent: opened from the panel button, called the action and returned the cited 76 for PAY-16 | Verified |
 | Remove sample data, then load again (needs the Delete issues permission in the project) | Verified |
+| Suspect changes action in the Rovo agent | Built, not yet verified |
 | Fresh install on a second site | Not tested |
 
-Not built: Bitbucket pull request card and merge check, suspect-change listing, Teamwork Graph reads.
+Not built: Bitbucket pull request card and merge check, Teamwork Graph reads.
 
 **Limitations**
 

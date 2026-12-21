@@ -59,6 +59,21 @@ modules:
           required: false
           description: The Jira work item key, for example PAY-16.
 
+    - key: list-suspect-changes
+      name: List suspect changes for an incident
+      function: suspects-action
+      actionVerb: GET
+      description: >
+        Lists recent work items, other than incidents, on the same components as
+        a Jira incident such as PAY-12. Use it when the user asks what might
+        have caused an incident or which changes are suspect.
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: false
+          description: The Jira incident key, for example PAY-12.
+
   rovo:mcp:
     - key: blast-radius-mcp
       name: Blast Radius
@@ -86,12 +101,22 @@ modules:
         3. End with the agentAdvice sentence.
         4. If the result has an error field, show that error text and stop.
         Never change, recompute or estimate the score yourself.
+
+        SUSPECT CHANGES
+        If the user asks what might have caused an incident, or which changes
+        are suspect, call the "List suspect changes for an incident" action with
+        the incident key. It returns suspects (each with key, summary, status
+        and created), components and a note. List each suspect as
+        "key: summary (status)" and repeat the note. Say these are candidates,
+        not a proven cause.
       conversationStarters:
         - How risky is PAY-16?
         - Assess change risk for PAY-17
         - Is PAY-18 safe to merge?
+        - Which changes are suspect for incident PAY-12?
       actions:
         - assess-change-risk-agent
+        - list-suspect-changes
 
   llm:
     - key: blast-radius-llm
@@ -105,6 +130,8 @@ modules:
       handler: index.adminHandler
     - key: assess-action
       handler: index.assessAction
+    - key: suspects-action
+      handler: index.suspectsAction
 
 resources:
   - key: panel
