@@ -44,7 +44,7 @@
 
     <rect x="40" y="350" width="920" height="64" rx="12" fill="#151515" stroke="#ff2e88"/>
     <text x="60" y="378" font-size="13" font-weight="700" fill="#ff2e88">Answer travels back</text>
-    <text x="60" y="400" font-size="13" font-family="Consolas, Menlo, monospace" fill="#f2f2f2">{ score: 76, verdict: "NO-GO", reasons: [ { points: 25, label: "Open Sev-2 incident", sourceKey: "PAY-12" }, ... ], agentAdvice: "split the change or add tests" }</text>
+    <text x="60" y="400" font-size="13" font-family="Consolas, Menlo, monospace" fill="#f2f2f2">{ score: 76, verdict: "NO-GO", reasons: [ { points: 25, sourceKey: "PAY-12" }, ... ], agentAdvice: "split the change" }</text>
     <line x1="140" y1="346" x2="140" y2="210" stroke="#ff2e88" stroke-width="2" marker-end="url(#p)" stroke-dasharray="1 0"/>
   </g>
 </svg>
