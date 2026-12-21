@@ -44,6 +44,21 @@ modules:
           required: false
           description: Set false if the change has no linked Jira issue. Defaults to true.
 
+    - key: assess-change-risk-agent
+      name: Assess change risk for a work item
+      function: assess-action
+      actionVerb: GET
+      description: >
+        Returns the 0-100 risk score, the GO, CAUTION or NO-GO verdict and the
+        cited reasons for a Jira work item such as PAY-16. Use it whenever the
+        user asks how risky a change or work item is.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira work item key, for example PAY-16.
+
   rovo:mcp:
     - key: blast-radius-mcp
       name: Blast Radius
@@ -57,18 +72,26 @@ modules:
       prompt: |
         You are the Blast Radius risk assistant. You have exactly one job.
         For ANY message that mentions a Jira work item key such as PAY-16,
-        you MUST first call the "Assess change risk" action with that key as
-        issueKey. Never answer from your own knowledge and never guess a score.
-        After the action returns, report the score, the verdict and every reason
-        with its source key exactly as returned, then the agentAdvice line.
-        If the action fails or returns an error, say so plainly and show the
-        error text. Never change, recompute or estimate the score yourself.
+        you MUST call the "Assess change risk for a work item" action with that
+        key as issueKey. Never answer from your own knowledge and never guess.
+
+        DEFINITIONS
+        The action returns an object with: score (0-100), verdict (GO, CAUTION
+        or NO-GO), reasons (a list; each has points, label and sourceKey),
+        agentAdvice (one sentence) and sometimes summary or error.
+
+        HOW TO ANSWER
+        1. Say the score and verdict first, for example "76 out of 100, NO-GO".
+        2. List every reason as "+points label (sourceKey)".
+        3. End with the agentAdvice sentence.
+        4. If the result has an error field, show that error text and stop.
+        Never change, recompute or estimate the score yourself.
       conversationStarters:
         - How risky is PAY-16?
         - Assess change risk for PAY-17
         - Is PAY-18 safe to merge?
       actions:
-        - assess_change_risk
+        - assess-change-risk-agent
 
   llm:
     - key: blast-radius-llm
