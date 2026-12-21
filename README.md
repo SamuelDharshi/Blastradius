@@ -17,7 +17,7 @@ Built on Atlassian Forge for Codegeist 2026.<br>
 
 ## Contents
 
-[The idea](#the-idea) · [What you see](#what-you-see) · [How it works](#how-it-works) · [Sequence diagram](#sequence-diagram) · [Scoring rules](#scoring-rules) · [How to use it](#how-to-use-it) · [Architecture](#architecture) · [What is verified](#what-is-verified) · [Development](#development)
+[The idea](#the-idea) · [Who it is for](#who-it-is-for) · [What you see](#what-you-see) · [How it works](#how-it-works) · [The whole journey](#the-whole-journey) · [Sequence diagram](#sequence-diagram) · [Scoring rules](#scoring-rules) · [How to use it](#how-to-use-it) · [Troubleshooting](#troubleshooting) · [Architecture](#architecture) · [What is verified](#what-is-verified) · [Development](#development)
 
 ## The idea
 
@@ -45,6 +45,17 @@ The score comes from fixed rules, not from a model. The same input gives the sam
            v
     3 a.m. incident
 ```
+
+## Who it is for
+
+| You are | Blast Radius gives you |
+| --- | --- |
+| A developer about to open a pull request | A quick check of how risky the change is, and which past incidents say so |
+| A reviewer or tech lead | A reason to ask for a split change or more tests, with links as evidence |
+| An engineering manager | One repeatable rule set instead of gut feeling in release meetings |
+| An AI coding agent | A tool it can call before editing, so it knows what the team already knows |
+
+It works on any Jira site where incidents are recorded as work items with a component and a priority.
 
 ## What you see
 
@@ -113,6 +124,47 @@ How one score is added up:
 
   0 ----------- 30 ----------- 60 --------- 76 --------------- 100
   |     GO      |   CAUTION    |             ^      NO-GO        |
+```
+
+## The whole journey
+
+From a fresh Jira site to an agent that asks first:
+
+```
+ 1. INSTALL            2. LOAD DATA           3. READ A SCORE         4. ASK FROM AN AGENT
+ +-------------+       +---------------+      +----------------+      +------------------+
+ | open the    |       | admin page:   |      | open PAY-7     |      | site admin turns |
+ | install link| ----> | "Load sample  | ---> | panel shows    | ---> | on the tool,     |
+ | on your site|       |  data"        |      | 76 NO-GO and   |      | agent calls      |
+ +-------------+       +---------------+      | cited reasons  |      | assess_change_   |
+                              |               +--------+-------+      | risk             |
+                              v                        |              +--------+---------+
+                       project PAY, 6 incidents,       v                       |
+                       3 changes appear         press Recompute or             v
+                                                simulate a bigger         same 76, plus one
+                                                change size               line of advice
+```
+
+What happens inside every time a score is asked for:
+
+```
+  ask for PAY-7
+       |
+       v
+  cached and fresh? ---- yes ----> show the cached result
+       |
+       no
+       v
+  read the item's components --> find incidents on them (last 90 days)
+       |
+       v
+  add up fixed rules --> 76 --> pick the verdict --> NO-GO
+       |
+       v
+  LLM summary switched on? -- yes --> add two sentences (score untouched)
+       |
+       v
+  save to cache --> return score, verdict and every cited reason
 ```
 
 ## Sequence diagram
@@ -191,7 +243,18 @@ Jira settings > Apps > **Blast Radius** > **Load sample data**.
                        76 NO-GO     35 CAUTION        2 GO
 ```
 
-Jira assigns its own keys. The admin page lists which key plays which role.
+Jira assigns its own keys. The admin page lists which key plays which role. On the reference site they are:
+
+| Key | Role |
+| --- | --- |
+| PAY-1, PAY-2 | The two Sev-1 incidents on payments-svc |
+| PAY-3 | The open Sev-2 incident on payments-svc |
+| PAY-4, PAY-5, PAY-6 | The other three incidents |
+| PAY-7 | The risky payments change (76 NO-GO) |
+| PAY-8 | The auth change (35 CAUTION) |
+| PAY-9 | The checkout copy change (2 GO) |
+
+Incident ages move with the calendar, so the "days old" in reasons grow each day while the rules stay the same.
 
 ### 3. Read a score in Jira
 
@@ -239,6 +302,17 @@ The tool returns the panel's data plus one line of advice:
 ### 5. Optional AI summary
 
 Turn on **LLM summary** on the admin page. It is off by default and never changes the score.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| No Blast Radius panel on a work item | Click the Apps button under the title and choose **Blast Radius** |
+| Score looks old | Press **Recompute**. A result is reused for 5 minutes |
+| Score ignores incidents you expected | The work item needs a component, and the incidents need the same component and a priority. Without a component only size and linked-issue factors apply, and the result says so |
+| The agent cannot see the tool | A site admin must switch the app's tools on under **Connected apps**, then log in again from your client |
+| No AI summary appears | Turn on **LLM summary** on the admin page, then press **Recompute** |
+| Ages in the reasons differ from the screenshots | Ages are computed from today's date, so they change daily |
 
 ## Architecture
 
