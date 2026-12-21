@@ -141,7 +141,13 @@ export async function resetStep() {
     const res = await jira(route`/rest/api/3/issue/${issue.key}`, 'DELETE');
     // Search can lag behind deletes, so an already-gone issue is not progress.
     if (res.status === 404) continue;
-    if (!res.ok) throw new Error(`Could not delete ${issue.key} (${res.status}). Check your Delete issues permission.`);
+    if (res.status === 403) {
+      const project = issue.key.split('-')[0];
+      throw new Error(
+        `Jira would not let you delete ${issue.key} (403). Your account needs the Delete issues permission in project ${project}: open the project, then Project settings > Access or Permissions, and grant Delete issues to the Administrators role (or add yourself to it). Items deleted before this one stay deleted. After fixing it, press Remove sample data again.`,
+      );
+    }
+    if (!res.ok) throw new Error(`Could not delete ${issue.key} (${res.status}).`);
     await kvs.delete(riskKey(issue.key));
     await kvs.delete(prKey(issue.key));
     deleted++;
