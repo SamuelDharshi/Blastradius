@@ -26,20 +26,22 @@ Built on Atlassian Forge for Codegeist 2026.</p>
 ## Contents
 
 1. [The idea](#the-idea)
-2. [Who it is for](#who-it-is-for)
-3. [What you see](#what-you-see)
-4. [How it works](#how-it-works)
-5. [The whole journey](#the-whole-journey)
-6. [Sequence diagrams](#sequence-diagrams)
-7. [Scoring rules](#scoring-rules)
-8. [How to use it](#how-to-use-it)
-9. [Model Context Protocol (MCP)](#model-context-protocol-mcp)
-10. [The Rovo agent](#the-rovo-agent)
-11. [Atlassian resources we used](#atlassian-resources-we-used)
-12. [Architecture](#architecture)
-13. [What is included and what is next](#what-is-included-and-what-is-next)
-14. [Good to know](#good-to-know)
-15. [Development](#development)
+2. [The problem and the solution](#the-problem-and-the-solution)
+3. [Who it is for](#who-it-is-for)
+4. [What you see](#what-you-see)
+5. [How it works](#how-it-works)
+6. [The whole journey](#the-whole-journey)
+7. [Sequence diagrams](#sequence-diagrams)
+8. [Scoring rules](#scoring-rules)
+9. [How to use it](#how-to-use-it)
+10. [Model Context Protocol (MCP)](#model-context-protocol-mcp)
+11. [The Rovo agent](#the-rovo-agent)
+12. [Atlassian resources we used](#atlassian-resources-we-used)
+13. [Architecture](#architecture)
+14. [What is included and what is next](#what-is-included-and-what-is-next)
+15. [Good to know](#good-to-know)
+16. [Development](#development)
+17. [Gallery](#gallery)
 
 ## The idea
 
@@ -74,6 +76,26 @@ Four principles shape every decision in the app:
            v
     3 a.m. incident
 ```
+
+## The problem and the solution
+
+### The problem
+
+| # | What goes wrong today | Why it keeps happening |
+| --- | --- | --- |
+| 1 | **Incidents repeat.** A small change lands on a service that already failed last month. | The history is in Jira, but nobody looks at it at merge time. |
+| 2 | **Risk is a feeling.** Reviewers rely on memory and gut instinct, and two people give two answers. | There is no shared, repeatable rule for how risky a change is. |
+| 3 | **AI agents merge blind.** Coding agents write changes fast, but cannot see the incident history. | Agents only know the code in front of them, so more changes ship with the same blind spot. |
+
+### The solution
+
+| The problem | What Blast Radius does about it |
+| --- | --- |
+| Incidents repeat | Reads recent incidents on the same components and turns them into a **0-100 score and a GO, CAUTION or NO-GO verdict** before the merge |
+| Risk is a feeling | Applies **fixed, readable rules**. The same input always gives the same answer, and every incident reason links to its Jira issue |
+| AI agents merge blind | Exposes the same engine as an **MCP tool and a Rovo agent**, so an agent asks first and plans a smaller change when the answer is NO-GO |
+
+<p align="center"><img src="docs/images/gallery/10-verdicts.png" width="760" alt="Three verdicts: checkout copy change 2 GO, auth token library change 35 CAUTION, payments retry refactor 76 NO-GO"></p>
 
 ## Who it is for
 
@@ -161,6 +183,8 @@ How one score is added up:
   0 ----------- 30 ----------- 60 --------- 76 --------------- 100
   |     GO      |   CAUTION    |             ^      NO-GO        |
 ```
+
+<p align="center"><img src="docs/images/gallery/04-score.png" width="760" alt="How the 76 adds up: one bar per reason"></p>
 
 What happens inside every time a score is asked for:
 
@@ -337,6 +361,8 @@ MCP is the open standard that lets an AI agent discover and call tools. Atlassia
 
 <p align="center"><img src="docs/images/mcp-flow.svg" width="900" alt="An AI coding agent calls the Atlassian MCP endpoint, which runs the Forge action assess_change_risk and returns the cited score"></p>
 
+<p align="center"><img src="docs/images/gallery/05-mcp.png" width="760" alt="MCP overview with the Claude Code command"></p>
+
 ### How we used it
 
 - One Forge **action**, `assess_change_risk`, is the whole tool. Its description tells the agent when to use it: before writing or merging a change.
@@ -446,6 +472,10 @@ We also wrote up a real platform problem we ran into, with a proposed fix, in [F
 
 ## Architecture
 
+<p align="center"><img src="docs/images/gallery/07-architecture.png" width="760" alt="One scoring engine behind the Jira panel, the admin page and AI agents, inside Atlassian Forge with no external egress"></p>
+
+The same picture as text:
+
 ```
   +------------------+     +------------------+     +---------------------+
   | Jira issue panel |     | Admin page       |     | AI agent (MCP)      |
@@ -511,6 +541,16 @@ forge lint          # manifest checks
 ```
 
 The website is static. Open `site/index.html` in a browser.
+
+## Gallery
+
+| | |
+| --- | --- |
+| ![Overview](docs/images/gallery/01-hero.png) | ![Landing page](docs/images/gallery/02-landing.png) |
+| ![Jira panel](docs/images/gallery/03-panel.png) | ![How a score adds up](docs/images/gallery/04-score.png) |
+| ![MCP](docs/images/gallery/05-mcp.png) | ![Rovo agent](docs/images/gallery/06-rovo.png) |
+| ![Architecture](docs/images/gallery/07-architecture.png) | ![Scoring playground](docs/images/gallery/08-playground.png) |
+| ![Agent guide](docs/images/gallery/09-agents.png) | ![Verdicts](docs/images/gallery/10-verdicts.png) |
 
 ## License
 
