@@ -369,7 +369,7 @@ The app declares no external egress. Data stays in Jira and Forge storage.
 | LLM summary, score unchanged | Verified |
 | Rovo agent: opened from the panel button, called the action and returned the cited 76 for PAY-16 | Verified |
 | Remove sample data, then load again (needs the Delete issues permission in the project) | Verified |
-| Suspect changes action in the Rovo agent | Built, not yet verified |
+| Suspect changes action in the Rovo agent: Rovo called it for PAY-12 and the function returned with no error logged | Verified |
 | Fresh install on a second site | Not tested |
 
 Not built: Bitbucket pull request card and merge check, Teamwork Graph reads.

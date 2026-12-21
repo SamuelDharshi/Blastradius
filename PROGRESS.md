@@ -43,4 +43,4 @@
 - Remove sample data hit a 403 until the Delete issues permission was granted in project PAY. The error message now says how to fix it. After the grant: removed, loaded again, and the new payments, auth and checkout changes (PAY-16, PAY-17, PAY-18) scored 76, 35 and 2. Verified.
 - Rovo agent: verified. Earlier attempts reached Rovo's default agent or an action whose required input was never called. After a panel button opened our agent and a second action with an optional input was added, the log showed the call for PAY-16 and Rovo returned the cited 76 NO-GO.
 - A fresh install on a second site has not been tested.
-- Built the suspect changes action (recent non-incident work items on the same components as an incident), added to the Rovo agent only. Deployed to development and production. Not yet verified in Rovo.
+- Built the suspect changes action (recent non-incident work items on the same components as an incident), added to the Rovo agent only. Deployed to development and production. Verified 2026-12-21: a new Rovo chat asked about incident PAY-12, the log showed `list_suspect_changes called` and no error followed.
