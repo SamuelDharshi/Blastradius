@@ -377,3 +377,7 @@ forge lint          # manifest checks
 ```
 
 The website is static. Open `site/index.html` in a browser.
+
+## License
+
+[MIT](LICENSE). The three.js file in `site/public/vendor/` keeps its own license (`three.LICENSE.txt`).
