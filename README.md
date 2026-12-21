@@ -27,7 +27,7 @@ Blast Radius reads it for you. Give it a work item and it answers three things:
 
 1. **How risky is this?** A score from 0 to 100.
 2. **Should I go ahead?** GO, CAUTION or NO-GO.
-3. **Why?** Every point names the incident or rule it came from.
+3. **Why?** Every incident reason links to its Jira issue, and every other reason names the rule it came from.
 
 The score comes from fixed rules, not from a model. The same input gives the same answer. An optional AI summary can describe the result but cannot change it.
 

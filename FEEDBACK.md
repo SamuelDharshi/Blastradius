@@ -102,7 +102,7 @@ A per-site switch: prefer app tools automatically, ask first, or never.
 
 We cannot change how Rovo Chat routes. Within our app:
 
-- Every point carries the source work item.
+- Every incident reason carries its source work item; the other reasons name the rule.
 - The score is computed by code; the LLM summary cannot change it.
 - A dedicated agent instructs the model never to recompute or estimate the score. Once it was reached, it called our action and quoted our advice line (verified on 21 December 2026, see below).
 - The MCP tool was verified from Claude Code and returned the same scores as the panel.

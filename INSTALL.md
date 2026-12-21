@@ -1,6 +1,6 @@
 # Install Blast Radius
 
-> Status: run on a development install; a fresh second-site install has not been tested. See PROGRESS.md.
+> Status: verified on one development site (panel, MCP tool, Rovo agent, remove and reload). A fresh install on a second site has not been tested. See PROGRESS.md.
 
 ## Quick install (judges start here)
 
@@ -26,6 +26,8 @@ Atlassian Administration > Apps > Sites > your site > Connected apps > Blast Rad
 
 Jira settings > Apps > Blast Radius > **Load sample data**. It creates the `PAY` project (or uses the key you enter) with components, incidents and work items. Jira assigns the real keys; the page lists which key plays which role. If project creation is refused, create a company-managed software project yourself and enter its key.
 
+**Remove sample data** needs the Delete issues permission in that project. If it says 403, open Project settings > Permissions and grant Delete issues to Any logged in user (or your own account), then try again.
+
 ## 3. Five-step test
 
 Open each work item listed on the admin page and find the Blast Radius panel. If it is not shown, click the Apps button (squares with a plus) under the title and choose **Blast Radius**.
@@ -49,3 +51,9 @@ claude mcp add --transport http blast-radius https://mcp.atlassian.com/forge/APP
 ```
 
 In a normal terminal run `claude mcp login blast-radius`, pick your site and accept. Then start `claude` and ask: "Use assess_change_risk on <real PAY-311 key>."
+
+## 5. Ask the Rovo agent
+
+Open a seeded work item, click the Apps button under the title, choose **Blast Radius**, then press **Ask the Blast Radius agent**. Rovo opens with our agent selected and calls the action. Start a new chat from that button after any upgrade, because an old chat keeps the old action list. Ask "Which changes are suspect for incident <incident key>?" for the candidate list.
+
+Plain **Ask Rovo** uses Rovo's own agent and gives its own answer, not our score.
