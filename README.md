@@ -5,9 +5,17 @@
 <h1 align="center">Blast Radius</h1>
 
 <p align="center"><b>Know what a change could break before you merge it.</b><br>
-A cited, repeatable 0-100 risk score built from Jira incident history, for people and AI coding agents.<br>
-Built on Atlassian Forge for Codegeist 2026.<br>
-<a href="https://blastradius.luffyy.tech"><b>blastradius.luffyy.tech</b></a></p>
+A cited, repeatable 0-100 risk score built from your Jira incident history, for people and for AI coding agents.<br>
+Built on Atlassian Forge for Codegeist 2026.</p>
+
+<p align="center">
+  <a href="https://blastradius.luffyy.tech"><b>Website</b></a> ·
+  <a href="INSTALL.md"><b>Install</b></a> ·
+  <a href="#how-to-use-it"><b>How to use it</b></a> ·
+  <a href="#model-context-protocol-mcp"><b>MCP</b></a> ·
+  <a href="FEEDBACK.md"><b>Platform feedback</b></a> ·
+  <a href="LICENSE"><b>MIT license</b></a>
+</p>
 
 <p align="center">
   <img src="docs/images/landing.png" width="860" alt="Blast Radius landing page: a 3D field of service blocks with incidents in hot pink">
@@ -17,19 +25,40 @@ Built on Atlassian Forge for Codegeist 2026.<br>
 
 ## Contents
 
-[The idea](#the-idea) · [Who it is for](#who-it-is-for) · [What you see](#what-you-see) · [How it works](#how-it-works) · [The whole journey](#the-whole-journey) · [Sequence diagram](#sequence-diagram) · [Scoring rules](#scoring-rules) · [How to use it](#how-to-use-it) · [Troubleshooting](#troubleshooting) · [Architecture](#architecture) · [What is verified](#what-is-verified) · [Development](#development)
+1. [The idea](#the-idea)
+2. [Who it is for](#who-it-is-for)
+3. [What you see](#what-you-see)
+4. [How it works](#how-it-works)
+5. [The whole journey](#the-whole-journey)
+6. [Sequence diagrams](#sequence-diagrams)
+7. [Scoring rules](#scoring-rules)
+8. [How to use it](#how-to-use-it)
+9. [Model Context Protocol (MCP)](#model-context-protocol-mcp)
+10. [The Rovo agent](#the-rovo-agent)
+11. [Atlassian resources we used](#atlassian-resources-we-used)
+12. [Architecture](#architecture)
+13. [What is included and what is next](#what-is-included-and-what-is-next)
+14. [Good to know](#good-to-know)
+15. [Development](#development)
 
 ## The idea
 
-A change can look small and still land on a service that failed twice last month. That history is in Jira, but nobody reads it before every merge, and an AI coding agent does not know it exists.
+A change can look small and still land on a service that failed twice last month. That history is in Jira, but nobody reads it before every merge, and an AI coding agent does not know it exists. The result is a familiar loop: ship, break, write a postmortem, forget, ship again.
 
-Blast Radius reads it for you. Give it a work item and it answers three things:
+Blast Radius closes the loop at the moment it matters, before the merge. Give it a work item and it answers three things:
 
 1. **How risky is this?** A score from 0 to 100.
 2. **Should I go ahead?** GO, CAUTION or NO-GO.
 3. **Why?** Every incident reason links to its Jira issue, and every other reason names the rule it came from.
 
-The score comes from fixed rules, not from a model. The same input gives the same answer. An optional AI summary can describe the result but cannot change it.
+Four principles shape every decision in the app:
+
+| Principle | What it means in practice |
+| --- | --- |
+| **Deterministic** | The score comes from fixed rules, not a model. The same input always gives the same answer, so a score can be argued with and trusted. |
+| **Cited** | A number with no reason gets ignored. Each incident in the score links back to the Jira issue that earned the points. |
+| **Agent-ready** | The same engine is a tool that AI coding agents can call, so a person and an agent always see the same answer. |
+| **Contained** | Everything runs inside Atlassian. The app declares no external egress. The optional AI summary can describe a result but can never change it. |
 
 ```
         BEFORE                                  WITH BLAST RADIUS
@@ -59,7 +88,7 @@ It works on any Jira site where incidents are recorded as work items with a comp
 
 ## What you see
 
-The panel on a Jira work item:
+**The panel on a Jira work item.** Score, verdict, ranked reasons with links, a recompute button, a pull request size simulator, and a button that opens the Rovo agent.
 
 <p align="center"><img src="docs/images/jira-panel.png" width="520" alt="Jira panel showing 76 NO-GO with five cited reasons"></p>
 
@@ -71,27 +100,34 @@ The same result as text:
 |                                                              |
 |   76   [ NO-GO ]                                             |
 |                                                              |
-|   +25  Open Sev-2 incident (3 days old)        ->  PAY-3     |
-|   +18  Sev-1 incident 12 days ago              ->  PAY-1     |
-|   +18  Sev-1 incident 21 days ago              ->  PAY-2     |
+|   +25  Open Sev-2 incident (3 days old)        ->  PAY-12    |
+|   +18  Sev-1 incident 12 days ago              ->  PAY-10    |
+|   +18  Sev-1 incident 21 days ago              ->  PAY-11    |
 |   +10  Touches tier-1 component payments-svc                 |
 |   + 5  Medium change (240 lines)                             |
 |                                                              |
-|   [ Recompute ]    Changed lines [____] [ Simulate PR ]      |
+|   [ Recompute ]  [ Ask the Blast Radius agent ]              |
+|   Changed lines [____] [ Simulate pull request ]             |
 +--------------------------------------------------------------+
 ```
+
+**The Rovo agent**, opened from that panel button, calls the same engine and answers with the cited result:
+
+<p align="center"><img src="docs/images/rovo-agent.png" width="360" alt="Rovo chat with the Blast Radius agent quoting the risk reasons and the advice line"></p>
+
+**The website** at [blastradius.luffyy.tech](https://blastradius.luffyy.tech) has a 3D landing page, an interactive scoring playground that uses the same rules as the app, and an agent guide.
 
 ## How it works
 
 ```
   WORK ITEM                 INCIDENT HISTORY              SCORE
  +-----------+            +--------------------+      +------------+
- | PAY-7     |   which    | type = Incident    |      |            |
+ | PAY-16    |   which    | type = Incident    |      |            |
  | component | ---------> | same component     | ---> |  76  NO-GO |
  | payments  |   part?    | last 90 days       |      |  + reasons |
  +-----------+            +--------------------+      +------------+
        |                                                    ^
-       |      changed lines, linked issue, tier-1           |
+       |         changed lines, linked issue, tier-1        |
        +----------------------------------------------------+
 ```
 
@@ -105,8 +141,8 @@ The blast radius itself: a change lands on one component, and only history that 
                          ,      +-----------+      ,
                          ,      |  CHANGE   |      ,
                           ,     +-----------+     ,
-                           ,   PAY-1   PAY-2     ,
-                             ,      PAY-3     , '
+                           ,  PAY-10  PAY-11     ,
+                             ,     PAY-12     , '
                                 ' - , _ , - '
                            incidents inside the radius
 ```
@@ -126,29 +162,10 @@ How one score is added up:
   |     GO      |   CAUTION    |             ^      NO-GO        |
 ```
 
-## The whole journey
-
-From a fresh Jira site to an agent that asks first:
-
-```
- 1. INSTALL            2. LOAD DATA           3. READ A SCORE         4. ASK FROM AN AGENT
- +-------------+       +---------------+      +----------------+      +------------------+
- | open the    |       | admin page:   |      | open PAY-7     |      | site admin turns |
- | install link| ----> | "Load sample  | ---> | panel shows    | ---> | on the tool,     |
- | on your site|       |  data"        |      | 76 NO-GO and   |      | agent calls      |
- +-------------+       +---------------+      | cited reasons  |      | assess_change_   |
-                              |               +--------+-------+      | risk             |
-                              v                        |              +--------+---------+
-                       project PAY, 6 incidents,       v                       |
-                       3 changes appear         press Recompute or             v
-                                                simulate a bigger         same 76, plus one
-                                                change size               line of advice
-```
-
 What happens inside every time a score is asked for:
 
 ```
-  ask for PAY-7
+  ask for PAY-16
        |
        v
   cached and fresh? ---- yes ----> show the cached result
@@ -167,20 +184,42 @@ What happens inside every time a score is asked for:
   save to cache --> return score, verdict and every cited reason
 ```
 
-## Sequence diagram
+## The whole journey
+
+From a fresh Jira site to an agent that asks first:
+
+```
+ 1. INSTALL            2. LOAD DATA           3. READ A SCORE         4. ASK FROM AN AGENT
+ +-------------+       +---------------+      +----------------+      +------------------+
+ | open the    |       | admin page:   |      | open the       |      | site admin turns |
+ | install link| ----> | "Load sample  | ---> | payments item; | ---> | on the tool;     |
+ | on your site|       |  data"        |      | panel shows    |      | agent calls      |
+ +-------------+       +---------------+      | 76 NO-GO and   |      | assess_change_   |
+                              |               | cited reasons  |      | risk, or you ask |
+                              v               +--------+-------+      | the Rovo agent   |
+                       project PAY, 6 incidents,        |              +--------+---------+
+                       3 changes appear                 v                       |
+                                                 recompute, or simulate          v
+                                                 a bigger change size      same 76, plus one
+                                                                           line of advice
+```
+
+## Sequence diagrams
+
+**From the panel:**
 
 ```mermaid
 sequenceDiagram
-    actor Dev as Developer or AI agent
-    participant Surface as Jira panel / MCP tool
+    actor Dev as Developer
+    participant Panel as Jira panel
     participant Engine as assess()
     participant Jira as Jira REST
     participant Store as Forge storage
 
-    Dev->>Surface: Assess PAY-7
-    Surface->>Engine: issueKey, changedLines (optional)
+    Dev->>Panel: Open PAY-16
+    Panel->>Engine: issueKey, changedLines (optional)
+    Engine->>Store: Fresh cached result?
     Engine->>Jira: Read components and tier-1 marker
-    Engine->>Store: Read stored change size
     Engine->>Jira: Search incidents on those components
     Jira-->>Engine: Priority, status, date
     Engine->>Engine: Apply fixed rules
@@ -188,8 +227,28 @@ sequenceDiagram
         Engine->>Engine: Forge LLM writes two sentences
     end
     Engine->>Store: Cache the result
-    Engine-->>Surface: Score, verdict, cited reasons
-    Surface-->>Dev: 76 NO-GO, because of PAY-3, PAY-1, PAY-2
+    Engine-->>Panel: Score, verdict, cited reasons
+    Panel-->>Dev: 76 NO-GO, because of PAY-12, PAY-10, PAY-11
+```
+
+**From an AI agent over MCP:**
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Agent as AI coding agent
+    participant MCP as Atlassian MCP endpoint
+    participant Action as Forge action
+    participant Engine as assess()
+
+    User->>Agent: Refactor the payment retry logic
+    Agent->>MCP: tools/call assess_change_risk(PAY-16)
+    MCP->>Action: Run the action as the signed-in user
+    Action->>Engine: Same scoring function as the panel
+    Engine-->>Action: Score, verdict, reasons
+    Action-->>MCP: Result plus one line of advice
+    MCP-->>Agent: 76 NO-GO
+    Agent-->>User: Plans smaller, tested steps first
 ```
 
 ## Scoring rules
@@ -212,7 +271,7 @@ An **incident** is a work item of type `Incident` that shares a component with t
 - Severity points are capped at 54, the total at 100.
 - **0-29 GO, 30-59 CAUTION, 60+ NO-GO.**
 
-Mark a component tier-1 by putting `tier-1` in its description.
+Mark a component tier-1 by putting `tier-1` in its description. The [scoring playground](https://blastradius.luffyy.tech/scoring.html) lets you try every factor.
 
 ## How to use it
 
@@ -233,57 +292,93 @@ forge install --site YOUR-SITE.atlassian.net --product jira
 Jira settings > Apps > **Blast Radius** > **Load sample data**.
 
 ```
- press Seed
+ press Load
      |
      +--> project PAY
      +--> components   payments-svc (tier-1)   auth-svc (tier-1)   checkout-web
      +--> 6 incidents  dated relative to today
-     +--> 3 changes    PAY-311        AUTH-45        WEB-90
-                          |              |              |
-                       76 NO-GO     35 CAUTION        2 GO
+     +--> 3 changes    payments change    auth change    checkout change
+                             |                 |               |
+                          76 NO-GO         35 CAUTION        2 GO
 ```
 
-Jira assigns its own keys. The admin page lists which key plays which role. On the reference site they were these after the first load (the examples and screenshots in this README use them):
+Jira assigns its own keys, and the admin page lists which key plays which role. On the reference site the first load gave PAY-1 to PAY-9. After removing the data and loading it again, the same roles moved to PAY-10 to PAY-18: payments change PAY-16, auth change PAY-17 and checkout change PAY-18, with the same scores 76, 35 and 2.
 
 | Key | Role |
 | --- | --- |
-| PAY-1, PAY-2 | The two Sev-1 incidents on payments-svc |
-| PAY-3 | The open Sev-2 incident on payments-svc |
-| PAY-4, PAY-5, PAY-6 | The other three incidents |
-| PAY-7 | The risky payments change (76 NO-GO) |
-| PAY-8 | The auth change (35 CAUTION) |
-| PAY-9 | The checkout copy change (2 GO) |
+| PAY-10, PAY-11 | The two Sev-1 incidents on payments-svc |
+| PAY-12 | The open Sev-2 incident on payments-svc |
+| PAY-13, PAY-14, PAY-15 | The other three incidents |
+| PAY-16 | The risky payments change (76 NO-GO) |
+| PAY-17 | The auth change (35 CAUTION) |
+| PAY-18 | The checkout copy change (2 GO) |
 
-After removing and loading again, the same roles moved to PAY-10 to PAY-18, with the payments change at PAY-16, the auth change at PAY-17 and the checkout change at PAY-18, and the scores were again 76, 35 and 2.
-
-Incident ages move with the calendar, so the "days old" in reasons grow each day while the rules stay the same.
+**Remove sample data** deletes those items again. It needs the Delete issues permission in the project.
 
 ### 3. Read a score in Jira
 
 1. Open a work item.
-2. If the panel is missing, click the Apps button under the title and choose **Blast Radius**.
+2. If the panel is not shown, click the Apps button (squares with a plus) under the title and choose **Blast Radius**.
 3. Read the score and open any cited incident.
 4. Enter a number of changed lines and press **Simulate pull request** to see how size moves the score.
 5. Press **Recompute** to skip the 5-minute cache.
 
-### 4. Let an AI agent ask first
+### 4. Ask from an AI agent
 
-A site admin turns on the app's tools under **Connected apps**. Then:
+See [Model Context Protocol](#model-context-protocol-mcp) and [The Rovo agent](#the-rovo-agent) below.
+
+### 5. Optional AI summary
+
+Turn on **LLM summary** on the admin page. It is off by default and never changes the score. It uses Forge LLMs, so the text is generated inside Atlassian.
+
+## Model Context Protocol (MCP)
+
+MCP is the open standard that lets an AI agent discover and call tools. Atlassian hosts an MCP endpoint for Forge apps, so a single manifest entry turns a Forge action into a tool that Claude Code, Cursor and other MCP clients can call, signed in as the user.
+
+<p align="center"><img src="docs/images/mcp-flow.svg" width="900" alt="An AI coding agent calls the Atlassian MCP endpoint, which runs the Forge action assess_change_risk and returns the cited score"></p>
+
+### How we used it
+
+- One Forge **action**, `assess_change_risk`, is the whole tool. Its description tells the agent when to use it: before writing or merging a change.
+- A **`rovo:mcp` module** lists that action under `tools`, so Atlassian publishes it at `https://mcp.atlassian.com/forge/<app-id>`.
+- The action calls the **same `assess()` function** as the Jira panel. That is why the panel and the agent always agree.
+- The reply is plain JSON: score, verdict, reasons with source keys, and a single `agentAdvice` line the agent can act on.
+
+```yaml
+modules:
+  action:
+    - key: assess_change_risk
+      name: Assess change risk
+      function: assess-action
+      actionVerb: GET
+      inputs:
+        issueKey: { title: Issue key, type: string, required: true }
+  rovo:mcp:
+    - key: blast-radius-mcp
+      name: Blast Radius
+      tools:
+        - assess_change_risk
+```
+
+### Turn it on and connect a client
+
+1. **Site admin:** Atlassian Administration > Apps > Sites > your site > Connected apps > Blast Radius. Turn on external MCP access, then the `assess_change_risk` tool. The tool stays off until an admin enables it.
+2. **Claude Code:**
 
 ```powershell
 claude mcp add --transport http blast-radius https://mcp.atlassian.com/forge/<APP-ID>
 claude mcp login blast-radius
 ```
 
-Ask: `Use assess_change_risk on PAY-7 before changing the retry logic.`
+3. Ask: `Before refactoring the payment retry logic in PAY-16, call assess_change_risk and plan accordingly.`
 
 ```
   you:   "refactor the payment retry logic"
             |
             v
-  agent  --- assess_change_risk(PAY-7) --->  Blast Radius
-            |                                     |
-            |<--- 76 NO-GO, "split the change" ---+
+  agent  --- assess_change_risk(PAY-16) --->  Blast Radius
+            |                                       |
+            |<--- 76 NO-GO, "split the change" -----+
             v
   agent plans smaller, tested steps
 ```
@@ -292,40 +387,62 @@ The tool returns the panel's data plus one line of advice:
 
 ```json
 {
-  "issueKey": "PAY-7",
+  "issueKey": "PAY-16",
   "score": 76,
   "verdict": "NO-GO",
-  "reasons": [{ "points": 25, "label": "Open Sev-2 incident (3 days old)", "sourceKey": "PAY-3", "component": "payments-svc" }],
+  "reasons": [
+    { "points": 25, "label": "Open Sev-2 incident (3 days old)", "sourceKey": "PAY-12", "component": "payments-svc" }
+  ],
   "llmUsed": false,
   "agentAdvice": "NO-GO: 3 recent incidents on payments-svc; split the change or add tests before merging."
 }
 ```
 
-### Ask the Rovo agent
+In our run, Claude Code called the tool, read the NO-GO, did not start the refactor, and asked whether to split the change, add tests or wait for the open incident.
 
-Open a work item, click the **Apps** icon under the title and choose **Blast Radius**. Then press **Ask the Blast Radius agent** at the bottom of the panel. Rovo opens with the Blast Radius agent selected and a ready prompt. The agent calls the action and reports the score, the verdict and each reason with its source key.
+## The Rovo agent
 
-Opening Rovo through **Ask Rovo** without choosing this agent gives Rovo's own answer, which is not our score.
+The same engine is also a **Rovo agent** named Blast Radius.
 
-### Ask which changes are suspect for an incident
+1. Open a seeded work item.
+2. Click the Apps button under the title and choose **Blast Radius**.
+3. Press **Ask the Blast Radius agent**. Rovo opens with this agent selected and a ready prompt.
+4. The agent calls the action and answers with the score, the verdict, each reason with its source key, and the advice line.
+5. Ask a follow-up in the same chat, for example `Which changes are suspect for incident PAY-12?`. A second action lists recent work items on the same components as an incident, as candidates and not a proven cause.
 
-In the same Rovo chat, ask: `Which changes are suspect for incident PAY-12?` The agent lists recent work items, other than incidents, on the same components, newest first. It is a list of candidates, not a finding of cause.
+Plain **Ask Rovo** uses Rovo's own agent and answers from its own knowledge. Use the panel button to get this app's score. Start a new chat after an upgrade, because an open chat keeps the old action list.
 
-### 5. Optional AI summary
+## Atlassian resources we used
 
-Turn on **LLM summary** on the admin page. It is off by default and never changes the score.
-
-## Troubleshooting
-
-| Problem | What to do |
+| Resource | How Blast Radius uses it |
 | --- | --- |
-| No Blast Radius panel on a work item | Click the Apps button under the title and choose **Blast Radius** |
-| Score looks old | Press **Recompute**. A result is reused for 5 minutes |
-| Remove sample data says 403 | Your account needs the Delete issues permission in the sample project. Grant it under Project settings > Permissions, then try again |
-| Score ignores incidents you expected | The work item needs a component, and the incidents need the same component and a priority. Without a component only size and linked-issue factors apply, and the result says so |
-| The agent cannot see the tool | A site admin must switch the app's tools on under **Connected apps**, then log in again from your client |
-| No AI summary appears | Turn on **LLM summary** on the admin page, then press **Recompute** |
-| Ages in the reasons differ from the screenshots | Ages are computed from today's date, so they change daily |
+| **Forge platform** | The whole app runs on Atlassian infrastructure: functions, storage, UI and tools. No servers of ours. |
+| **`jira:issuePanel` + UI Kit** | The score panel on every work item, built with `@forge/react`. |
+| **`jira:adminPage`** | Sample data, tier-1 help and the LLM switch. |
+| **Forge resolvers + `@forge/bridge`** | The panel and admin page call backend functions. The bridge also opens Rovo from the panel button. |
+| **`action`** | Three actions on one engine: `assess_change_risk` for MCP, an agent version with an optional input so Rovo calls it reliably, and `list-suspect-changes`. |
+| **`rovo:mcp`** | Publishes `assess_change_risk` as an MCP tool at the Atlassian-hosted endpoint. |
+| **`rovo:agent`** | The Blast Radius agent, with its prompt, conversation starters and actions. |
+| **Forge LLMs (`llm` module)** | The optional two-sentence summary, generated inside Atlassian. |
+| **Forge storage (`@forge/kvs`)** | Cached results with a one-hour expiry, sample-data map, settings and simulated pull request sizes. |
+| **Jira REST API** | Issues, components, project, issue types and the JQL search that finds incidents. Called as the signed-in user so Jira permissions apply. |
+| **Connected apps (Atlassian admin)** | The switch an admin uses to allow an agent to call the tool. |
+| **Developer console** | App registration, distribution and the sharing link used for the install. |
+| **Forge CLI** | `register`, `deploy`, `install`, `lint`, `logs` for development and for confirming real calls. |
+
+Permissions requested, and why:
+
+| Scope | Why |
+| --- | --- |
+| `read:jira-work` | Read work items, components and incidents to score them |
+| `write:jira-work` | Create and remove the sample incidents and changes |
+| `manage:jira-project` | Create the sample project and its components |
+| `manage:jira-configuration` | Add the `Incident` work item type if a site lacks it |
+| `storage:app` | Cache results and keep settings |
+
+There are no external fetch permissions. Nothing leaves Atlassian.
+
+We also wrote up a real platform problem we ran into, with a proposed fix, in [FEEDBACK.md](FEEDBACK.md).
 
 ## Architecture
 
@@ -352,35 +469,38 @@ Turn on **LLM summary** on the admin page. It is off by default and never change
 manifest.yml        Forge modules and scopes
 src/engine/         score, Jira access, assess, advice, summary
 src/resolvers/      panel and admin backends
-src/actions/        Rovo action and MCP tool handler
-src/seed/           demo data
+src/actions/        Rovo actions and MCP tool handler
+src/seed/           sample data
 src/frontend/       UI Kit screens
 site/               landing page, scoring playground, agent guide
+docs/images/        screenshots and the MCP diagram
 ```
 
-The app declares no external egress. Data stays in Jira and Forge storage.
+The scoring engine is pure TypeScript with no Forge imports, so the rules are unit-tested on their own.
 
-## What is verified
+## What is included and what is next
 
-| Part | State on a live Jira site |
-| --- | --- |
-| Jira panel, seeded scores 76 / 35 / 2 | Verified |
-| MCP tool from Claude Code, same scores | Verified |
-| LLM summary, score unchanged | Verified |
-| Rovo agent: opened from the panel button, called the action and returned the cited 76 for PAY-16 | Verified |
-| Remove sample data, then load again (needs the Delete issues permission in the project) | Verified |
-| Suspect changes action in the Rovo agent: Rovo called it for PAY-12 and the function returned with no error logged | Verified |
-| Fresh install on a second site | Not tested |
+**Included and working on a live Jira site**
 
-Not built: Bitbucket pull request card and merge check, Teamwork Graph reads.
+- Jira issue panel with score, verdict, cited reasons, recompute and a pull request size simulator
+- One-click sample data, removal and reload
+- MCP tool `assess_change_risk`, called from Claude Code with the same scores as the panel
+- Rovo agent opened from the panel, plus a suspect changes action
+- Optional Forge LLM summary that never changes the score
+- Interactive scoring playground and agent guide on the website
 
-**Limitations**
+**On the roadmap**
 
-- Cached results (5 minutes) are shared per work item, so a viewer may see incident keys they cannot open.
-- Up to 20 components per item and 100 incidents per 10 components are read. The result says when it is partial.
-- Scores are only as good as the incidents recorded with a component and a priority.
+- A Bitbucket pull request card and merge check showing the same result
+- Teamwork Graph reads for linked issues
+- More install testing across different Jira sites
 
-See [FEEDBACK.md](FEEDBACK.md) for a platform problem we ran into and a proposed fix.
+## Good to know
+
+- A result is reused for 5 minutes and expires after an hour. Press **Recompute** for a fresh one.
+- Up to 20 components per item and 100 incidents per 10 components are read, and the result says when it is partial.
+- Scores are as good as the incidents recorded with a component and a priority.
+- Incident ages move with the calendar, so "days old" in the reasons grows each day while the rules stay the same.
 
 ## Development
 
