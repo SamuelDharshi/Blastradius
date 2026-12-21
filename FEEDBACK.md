@@ -107,14 +107,51 @@ We cannot change how Rovo Chat routes. Within our app:
 - A dedicated agent instructs the model never to recompute or estimate the score. Once it was reached, it called our action and quoted our advice line (verified on 21 December 2026, see below).
 - The MCP tool was verified from Claude Code and returned the same scores as the panel.
 
-## A second finding: an action with a required input was never called
+## A second finding: a Rovo agent silently skips an action with a required input
 
-On 21 December 2026 we opened Rovo from our own panel with our agent preselected. For several attempts the Forge function logs showed no invocation at all. The action declared its one input as `required: true`. Developer community threads report the same silence for required inputs and for verbs other than GET (the tracker item FRGE-1601). We added a second action for the agent that has an optional input and the same function, kept the original for the MCP tool, and the next attempt called the function and returned the cited score.
+This one is a defect, not a discovery problem, and it is already known to Atlassian but unsolved.
+
+### The problem
+
+On 21 December 2026 our agent listed an action in its `actions` and the agent was reached the right way (opened from our own panel with the agent preselected). Rovo answered, but the Forge function never ran. The function logs showed nothing, and no error reached the developer or the user. The action was a `GET` with one input, `issueKey`, marked `required: true`.
+
+### The real pain point
+
+The failure is **silent and looks like a model decision**. A developer cannot tell whether the model chose not to call the action, the manifest is wrong, or the platform dropped the call. We spent hours changing prompts, which was the wrong place to look.
+
+The community has hit the same wall repeatedly:
+
+- [Rovo agent doesn't want to invoke CREATE action](https://community.developer.atlassian.com/t/rovo-agent-doesnt-want-to-invoke-create-action/85234): the confirmed workaround was `required: false` on inputs and `actionVerb: GET`. A tracker item, FRGE-1601 ("Rovo actionVerbs other than GET do not reliably get invoked"), was raised there.
+- [Rovo Agent action fails when added to existing Forge app](https://community.developer.atlassian.com/t/rovo-agent-action-fails-when-added-to-existing-forge-app/102254): same symptom, no function logs, and the item was still at Needs Triage in the thread.
+- [Agent doesn't pass the required inputs](https://community.developer.atlassian.com/t/agent-doesnt-pass-the-required-inputs/86944): required inputs are not reliably filled in by the agent.
+
+### What could have been done
+
+The manifest already knows an input is required. Two things were possible at design time:
+
+1. Treat a required input as a **conversation step**: if the agent cannot fill it from context, ask the user, then call the action.
+2. If the platform will not or cannot call an action, **say so**: return a visible error to the user and write a line to the app's logs.
+
+### The near-perfect solution
+
+| Layer | Change |
+| --- | --- |
+| Agent runtime | If a required input is missing, ask the user for it instead of answering without the action |
+| Developer tooling | Log "agent X skipped action Y: required input Z was not supplied" in `forge logs` and the developer console |
+| Manifest validation | `forge lint` warns when an agent lists an action with required inputs and a verb that is known to be unreliable, and points to the fix |
+| Docs | State the rule on the rovo-action page, next to the `required` property, whose documented type already disagrees between the table (string) and the examples (boolean) |
+
+### What we did and what we can and cannot say
+
+We added a second action for the agent with an optional `issueKey` and the same function, left the original for MCP clients (where the required input works), and rewrote the agent prompt to describe the action's return value. On the next attempt the function ran, and Rovo answered with our cited score and advice line.
+
+We changed the input and the prompt in the same deploy, so we cannot isolate which one mattered. The pattern matches the community reports, which point to the input. We have not tested other apps.
 
 | What we saw | Why it hurts | Suggestion |
 | --- | --- | --- |
-| The agent answered and no function ran, with no error shown to the developer or the user | We could not tell a routing problem from a manifest problem for hours | Show in the logs or the console that an agent skipped or could not call a listed action, and why |
-| A required input silently prevents the call | The same action works as an MCP tool | Let the agent ask the user for a missing required input, or fail loudly |
+| The agent answered and no function ran, with no error shown | Hours lost on prompts instead of the manifest | Log and surface skipped actions with the reason |
+| A required input silently prevents the call | The same action works as an MCP tool | Ask the user for the missing input, or fail loudly |
+| Entry point matters: plain Ask Rovo uses Rovo's own agent | A user thinks they asked our agent | Show the agent name and its actions in the chat header |
 
 ## Smaller friction we hit
 
